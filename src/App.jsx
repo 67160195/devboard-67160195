@@ -1,9 +1,11 @@
 import "./App.css";
+import { useState, useEffect } from "react";
 import Navbar from "./components/Navbar";
 import PostList from "./components/PostList";
 import UserCard from "./components/UserCard";
+import AddPostForm from "./components/AddPostForm";
 
-const POSTS = [
+const INITIAL_POSTS = [
   {
     id: 1,
     title: "React คืออะไร?",
@@ -32,15 +34,48 @@ const USERS = [
   { id: 3, name: "วิชาญ โค้ดเก่ง", email: "wichan@dev.com" },
 
   // task1 challenge2 - colorful avatar
-  { id: 4, name: "cColor cTest", email: "ccolor@test.com" },
-  { id: 5, name: "bColor bTest", email: "bcolor@test.com" },
-  { id: 6, name: "aColor aTest", email: "acolor@test.com" },
+  { id: 4, name: "Connie Con", email: "connie@test.com" },
+  { id: 5, name: "Bonnie Bon", email: "bonnie@test.com" },
+  { id: 6, name: "Aonnie Aon", email: "aonnie@test.com" },
 ];
 
 function App() {
+  // บรรทัดที่หายไป: สร้างตัวแปรเก็บข้อมูลโพสต์
+  const [posts, setPosts] = useState(INITIAL_POSTS);
+
+  // ดึงข้อมูลหัวใจจาก localStorage ตอนเปิดเว็บ
+  const [favorites, setFavorites] = useState(
+    JSON.parse(localStorage.getItem("favorites") || "[]"),
+  );
+
+  // บันทึกลง localStorage ทันทีเมื่อค่า favorites มีการเปลี่ยนแปลง
+  useEffect(() => {
+    localStorage.setItem("favorites", JSON.stringify(favorites));
+  }, [favorites]);
+
+  // Toggle ถูกใจ/ยกเลิก
+  function handleToggleFavorite(postId) {
+    setFavorites(
+      (prev) =>
+        prev.includes(postId)
+          ? prev.filter((id) => id !== postId) // ลบออก
+          : [...prev, postId], // เพิ่มเข้า
+    );
+  }
+
+  // เพิ่มโพสต์ใหม่
+  function handleAddPost({ title, body }) {
+    const newPost = {
+      id: Date.now(), // ใช้ timestamp เป็น id ชั่วคราว
+      title,
+      body,
+    };
+    setPosts((prev) => [newPost, ...prev]); // เพิ่มไว้ด้านบน
+  }
+
   return (
     <div>
-      <Navbar />
+      <Navbar favoriteCount={favorites.length} />
       <div
         style={{
           maxWidth: "900px",
@@ -53,7 +88,12 @@ function App() {
       >
         {/* คอลัมน์ซ้าย: โพสต์ */}
         <div>
-          <PostList posts={POSTS} />
+          <AddPostForm onAddPost={handleAddPost} />
+          <PostList
+            posts={posts}
+            favorites={favorites}
+            onToggleFavorite={handleToggleFavorite}
+          />
         </div>
 
         {/* คอลัมน์ขวา: สมาชิก */}
