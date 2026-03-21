@@ -121,12 +121,7 @@ function PostList({ favorites, onToggleFavorite }) {
       </button>
 
       {paginatedPosts.map((post) => (
-        <PostCard
-          key={post.id}
-          post={post}
-          isFavorite={favorites.includes(post.id)}
-          onToggleFavorite={() => onToggleFavorite(post.id)}
-        />
+        <PostCard key={post.id} post={post} />
       ))}
 
       {filtered.length > 0 && (
